@@ -1,0 +1,342 @@
+.speedo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 50%, #02183a 0%, #010f25 72%, #000814 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+}
+
+.speedo-overlay.fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle futuristic cockpit grid */
+.speedo-cockpit-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image:
+    linear-gradient(to right, rgba(28, 186, 247, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 186, 247, 0.18) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+}
+
+/* Skip Intro button */
+.speedo-skip-btn {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(2, 24, 58, 0.72);
+  border: 1px solid rgba(88, 204, 246, 0.35);
+  color: #b6cbe4;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.speedo-skip-btn:hover {
+  color: #f3f7fb;
+  border-color: #1cbaf7;
+  background: rgba(3, 98, 209, 0.35);
+  box-shadow: 0 0 18px rgba(28, 186, 247, 0.3);
+}
+
+.speedo-skip-btn:focus-visible {
+  outline: 2px solid #1cbaf7;
+  outline-offset: 3px;
+}
+
+/* Main dashboard stage */
+.speedo-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
+  padding: 20px;
+  transform: scale(1);
+  filter: blur(0px);
+  transition:
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity, filter;
+}
+
+.speedo-stage.launching {
+  transform: scale(2.15);
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* Top engine starting banner */
+.speedo-engine-banner {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: clamp(0.78rem, 1.8vw, 0.94rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #58ccf6;
+  margin-bottom: 14px;
+  text-shadow: 0 0 14px rgba(28, 186, 247, 0.65);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.speedo-engine-banner.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Dashboard indicator lights row */
+.speedo-indicators {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.speedo-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(138, 169, 206, 0.35);
+  border: 1px solid rgba(28, 186, 247, 0.12);
+  background: rgba(1, 15, 37, 0.65);
+  transition: color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.speedo-indicator.lit {
+  color: #58ccf6;
+  border-color: rgba(88, 204, 246, 0.55);
+  background: rgba(3, 98, 209, 0.22);
+  box-shadow: 0 0 14px rgba(28, 186, 247, 0.32);
+}
+
+/* Speedometer Dial Container */
+.speedo-dial-wrap {
+  position: relative;
+  width: min(76vw, 390px);
+  height: min(76vw, 390px);
+  display: grid;
+  place-items: center;
+}
+
+.speedo-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(28, 186, 247, 0.18));
+  transition: filter 0.35s ease;
+}
+
+.speedo-dial-wrap.peak .speedo-svg {
+  filter: drop-shadow(0 0 38px rgba(28, 186, 247, 0.62));
+}
+
+/* Digital speed readout in lower-center of dial */
+.speedo-digital-readout {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.speedo-speed-value {
+  font-family: 'Space Grotesk', 'JetBrains Mono', sans-serif;
+  font-size: clamp(2.3rem, 7vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #f3f7fb;
+  text-shadow: 0 0 20px rgba(28, 186, 247, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.speedo-speed-unit {
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: #58ccf6;
+}
+
+/* Futuristic digital light ring during launch */
+.speedo-light-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(88, 204, 246, 0);
+  box-shadow: 0 0 0 rgba(28, 186, 247, 0);
+  pointer-events: none;
+  transition:
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.speedo-light-ring.active {
+  border-color: #58ccf6;
+  box-shadow:
+    0 0 44px rgba(28, 186, 247, 0.95),
+    inset 0 0 36px rgba(88, 204, 246, 0.65);
+  transform: scale(1.18);
+}
+
+/* Smooth portfolio entrance underneath */
+.portfolio-reveal {
+  opacity: 0;
+  transform: scale(0.975);
+  filter: blur(5px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}
+
+.portfolio-reveal.visible {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+/* Sequential startup messages */
+.speedo-status-box {
+  margin-top: 18px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.speedo-status-msg {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: clamp(0.84rem, 2.2vw, 1.04rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #f3f7fb;
+  text-shadow: 0 0 14px rgba(28, 186, 247, 0.75);
+  animation: statusFadeIn 0.32s ease forwards;
+}
+
+.speedo-progress-track {
+  width: min(72vw, 280px);
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(28, 186, 247, 0.16);
+  overflow: hidden;
+}
+
+.speedo-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0362d1, #1cbaf7, #58ccf6);
+  box-shadow: 0 0 12px rgba(28, 186, 247, 0.8);
+  transition: width 0.12s linear;
+}
+
+/* Bright cyan launch flash */
+.speedo-cyan-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(243, 247, 251, 0.92) 0%,
+    rgba(88, 204, 246, 0.72) 28%,
+    rgba(28, 186, 247, 0.28) 62%,
+    transparent 100%
+  );
+  opacity: 0;
+}
+
+.speedo-cyan-flash.active {
+  animation: cyanFlashBurst 0.7s ease-out forwards;
+}
+
+@keyframes statusFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cyanFlashBurst {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .speedo-indicators {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .speedo-skip-btn {
+    top: 14px;
+    right: 14px;
+    padding: 7px 12px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speedo-overlay,
+  .speedo-stage,
+  .speedo-light-ring,
+  .speedo-status-msg,
+  .portfolio-reveal {
+    transition: none;
+    animation: none;
+  }
+}
